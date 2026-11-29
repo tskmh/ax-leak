@@ -1,0 +1,26 @@
+# Strings extraites de libzstd-jni-1.5.7-6.so (payload Arceus déguisé) - SHA256:
+ab98db17c135ad7db0272198c857acf235c1bc5384f1d5cb0977a411498cf4f0  /workspace/apk_analysis/extracted/lib/arm64-v8a/libzstd-jni-1.5.7-6.so
+
+RegisterLuaUrl
+ExecuteScript
+StopLuaUrlDelivery
+StartLuaUrlDelivery
+OnLuaUrl
+IgnoreExecutor
+sendRobloxEvent
+https://spdmteam.com/darkrai
+imgui_impl_opengl3
+Arceus
+PromptRobloxPurchase
+PromptRobloxSubscriptionPurchase
+imgui_impl_vulkan
+getScriptBytecode failed
+CoreScriptSyncService
+SetRobloxLocaleId
+getScriptBytecode did not return a string
+Dear ImGui 1.92.5 (19250)
+GetLastLuaUrl
+[AXNEXT] invalid key: t=%p sizearray=%d lsizenode=%d node=%p keytype=%d key='%s'
+/data/data/com.roblox.client/files/ac_%04u_acpkt.bin
+AddCoreScriptLocal
+/data/data/com.roblox.client/files/ac_%04u_acpkt.bin
