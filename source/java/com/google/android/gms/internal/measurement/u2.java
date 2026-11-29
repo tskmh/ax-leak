@@ -1,0 +1,26 @@
+package com.google.android.gms.internal.measurement;
+
+import java.util.Objects;
+
+/* JADX INFO: loaded from: /workspace/apk_analysis/extracted/classes.dex */
+public final class u2 extends n3 {
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public final /* synthetic */ String f6877e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    public final /* synthetic */ z3 f6878f;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public u2(z3 z3Var, String str) {
+        super(z3Var, true);
+        this.f6877e = str;
+        Objects.requireNonNull(z3Var);
+        this.f6878f = z3Var;
+    }
+
+    @Override // com.google.android.gms.internal.measurement.n3
+    public final void a() {
+        ((u1) o9.s.l(this.f6878f.m())).endAdUnitExposure(this.f6877e, this.b);
+    }
+}

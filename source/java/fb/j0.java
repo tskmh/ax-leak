@@ -1,0 +1,69 @@
+package fb;
+
+import com.github.luben.zstd.BuildConfig;
+import java.util.Arrays;
+
+/* JADX INFO: loaded from: /workspace/apk_analysis/extracted/classes.dex */
+public final class j0 {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final String f15784a;
+    public final h0 b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public h0 f15785c;
+
+    public /* synthetic */ j0(String str, i0 i0Var) {
+        h0 h0Var = new h0();
+        this.b = h0Var;
+        this.f15785c = h0Var;
+        str.getClass();
+        this.f15784a = str;
+    }
+
+    public final j0 a(String str, int i10) {
+        String strValueOf = String.valueOf(i10);
+        g0 g0Var = new g0(null);
+        this.f15785c.f15774c = g0Var;
+        this.f15785c = g0Var;
+        g0Var.b = strValueOf;
+        g0Var.f15773a = "errorCode";
+        return this;
+    }
+
+    public final j0 b(String str, Object obj) {
+        h0 h0Var = new h0();
+        this.f15785c.f15774c = h0Var;
+        this.f15785c = h0Var;
+        h0Var.b = obj;
+        h0Var.f15773a = str;
+        return this;
+    }
+
+    public final String toString() {
+        StringBuilder sb2 = new StringBuilder(32);
+        sb2.append(this.f15784a);
+        sb2.append('{');
+        h0 h0Var = this.b.f15774c;
+        String str = BuildConfig.FLAVOR;
+        while (h0Var != null) {
+            Object obj = h0Var.b;
+            sb2.append(str);
+            String str2 = h0Var.f15773a;
+            if (str2 != null) {
+                sb2.append(str2);
+                sb2.append('=');
+            }
+            if (obj == null || !obj.getClass().isArray()) {
+                sb2.append(obj);
+            } else {
+                String strDeepToString = Arrays.deepToString(new Object[]{obj});
+                sb2.append((CharSequence) strDeepToString, 1, strDeepToString.length() - 1);
+            }
+            h0Var = h0Var.f15774c;
+            str = ", ";
+        }
+        sb2.append('}');
+        return sb2.toString();
+    }
+}

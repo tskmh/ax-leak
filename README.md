@@ -1,91 +1,108 @@
 # ax-leak
 
-Analyse statique / « source » décompilé de **Roblox Arceus X v5.2.4.4** (APK `Roblox.Arceus.X.v5.2.4.4.apk`, release 2.4.4 de [SPDMTiahh/Updates](https://github.com/SPDMTiahh/Updates)).
+Static analysis / decompiled "source" of **Roblox Arceus X v5.2.4.4** (APK `Roblox.Arceus.X.v5.2.4.4.apk`, release 2.4.4 of [SPDMTiahh/Updates](https://github.com/SPDMTiahh/Updates)).
 
-> ⚠️ À but éducatif / recherche uniquement. Le code contenu ici est décompilé (jadx 1.5.7) depuis un APK tiers ; tout le code original appartient à ses auteurs respectifs (Roblox Corporation, SPDM Team).
+> ⚠️ Educational / research purposes only. All code here was decompiled (jadx 1.5.7 + apktool 3.0.3) from a third-party APK; all original code belongs to its respective owners (Roblox Corporation, SPDM Team). If you are a rights holder and want something removed, open an issue or contact the repo owner — takedowns will be honored.
 
-## Ce que c'est
+## What it is
 
-**Pas** une app standalone : c'est le **client Roblox Android officiel** (`com.roblox.client` v2.748.1527) **repackagé** avec un executor Lua greffé dessus.
+**Not** a standalone app: it is the **official Android Roblox client** (`com.roblox.client` v2.748.1527) **repackaged** with a Lua executor grafted on top.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [`source/java/`](source/java/) | Complete jadx decompile of **all 4 DEX files** — 13,669 classes (99 MB), including the full Roblox client + the `com.axjava` mod layer |
+| [`source/AndroidManifest.xml`](source/AndroidManifest.xml), [`source/res/`](source/res/), [`source/assets/`](source/assets/), [`source/apktool.yml`](source/apktool.yml), [`source/unknown/`](source/unknown/) | apktool decode of the APK (resources, assets, manifest) |
+| [`java/com/axjava/`](java/com/axjava/) | Curated, readable decompile of the **mod layer only** (`classes4.dex`) |
+| [`smali/com/axjava/`](smali/com/axjava/) | Smali disassembly of the mod layer |
+| [`smali/patches/`](smali/patches/) | The two injected entry points (`ActivitySplash.onCreate`, `MainGameActivity.onCreate`) |
+| [`native/`](native/) | Native payload analysis (`libzstd-jni-1.5.7-6.so`) + curated strings |
+| [`ui/`](ui/) | Arceus UI library, deobfuscation notes, official scripts, spdmteam.com snapshot |
+
+Not included: `lib/*.so` (126 MB) — available in the upstream release repo.
 
 ## Architecture
 
-| Couche | Où | Rôle |
+| Layer | Where | Role |
 |---|---|---|
-| Point d'entrée patché | `ActivitySplash.onCreate` / `MainGameActivity.onCreate` | appel injecté → `com.axjava.Main.Start(Context)` |
-| Couche Java du mod | `classes4.dex` → `com.axjava` | pont JNI, overlay, WebView, auto-update |
-| Payload natif déguisé | `libzstd-jni-1.5.7-6.so` (14 Mo) | vrai zstd en façade + module Arceus (ImGui, VM Luau, hooks) |
-| Client hôte | `libroblox.so` (104 Mo) | intact, aucune trace Arceus |
+| Patched entry point | `ActivitySplash.onCreate` / `MainGameActivity.onCreate` | injected call → `com.axjava.Main.Start(Context)` |
+| Mod Java layer | `classes4.dex` → `com.axjava` | JNI bridge, overlay, WebView, auto-update |
+| Disguised native payload | `libzstd-jni-1.5.7-6.so` (14 MB) | genuine zstd as cover + Arceus module (ImGui, Luau VM, hooks) |
+| Host client | `libroblox.so` (104 MB) | untouched, zero Arceus traces |
 
-## Flux de démarrage
+## Startup flow
 
 ```
 ActivitySplash.onCreate
-  → com.axjava.Main.Start(context)           // patch injecté
-    → System.loadLibrary("zstd-jni-1.5.7-6") // payload déguisé
-    → lIIlIIlIIlII(activity)                 // entry native obfusquée
-      → hooks in-process du VM Luau de libroblox + overlay ImGui
+  → com.axjava.Main.Start(context)           // injected patch
+    → System.loadLibrary("zstd-jni-1.5.7-6") // disguised payload
+    → lIIlIIlIIlII(activity)                 // obfuscated native entry
+      → in-process hooks of libroblox's Luau VM + ImGui overlay
     → CrashHandler.init()
-    → b(context)                             // demande WRITE_EXTERNAL_STORAGE / MANAGE_EXTERNAL_STORAGE
+    → b(context)                             // requests WRITE_EXTERNAL_STORAGE / MANAGE_EXTERNAL_STORAGE
 ```
 
-## Composants Java (`com.axjava`)
+## Java components (`com.axjava`)
 
-- **`Main`** — bootstrap : charge la lib native, entry `lIIlIIlIIlII(Activity)` (nom obfusqué), demande les permissions stockage.
-- **`JNIFunctions`** — pont JNI complet : API fichiers (dossier `ArceusFolder`, **autoexec**), `Http_request` (alimente `game:HttpGet`), presse-papiers (+ historique), batterie/WiFi/densité/refresh rate, vibration, `AX_UpdatePopupAndMaybeInstall` (auto-update = télécharge un APK, d'où `REQUEST_INSTALL_PACKAGES`).
-- **`AXWebViewController`** — WebView contrôlée, `evalJs` + bridge JS→natif (`nativeOnJsMessage`), user-agent aléatoire. Utilisée pour script hub / key system via `spdmteam.com`.
-- **`OverlayInputWindow`** — fenêtre flottante : capte touchs/clavier et les transmet au jeu (`SendParamsToArceusTouch`, `SendParamsToArceus`).
-- **`MainActivity`** — helper pour retrouver la MainActivity de Roblox.
-- **`CrashHandler`** — intercepte les uncaught exceptions pour que le mod ne crash pas l'hôte.
+- **`Main`** — bootstrap: loads the native lib, entry `lIIlIIlIIlII(Activity)` (obfuscated name), requests storage permissions.
+- **`JNIFunctions`** — full JNI bridge: file API (`ArceusFolder`, **autoexec**), `Http_request` (backs `game:HttpGet`), clipboard (+ history), battery/WiFi/density/refresh rate, vibration, `AX_UpdatePopupAndMaybeInstall` (auto-update downloads an APK — hence `REQUEST_INSTALL_PACKAGES`).
+- **`AXWebViewController`** — controlled WebView, `evalJs` + JS→native bridge (`nativeOnJsMessage`), random user-agent. Used for the script hub / key system via `spdmteam.com`.
+- **`OverlayInputWindow`** — floating window: captures touches/keyboard and forwards them to the game (`SendParamsToArceusTouch`, `SendParamsToArceus`).
+- **`MainActivity`** — helper to locate the Roblox MainActivity.
+- **`CrashHandler`** — intercepts uncaught exceptions so the mod doesn't crash the host.
 
-Voir [java/com/axjava/](java/com/axjava/) (décompilation Java) et [smali/com/axjava/](smali/com/axjava/) (désassembly).
+See [java/com/axjava/](java/com/axjava/) (Java decompile) and [smali/com/axjava/](smali/com/axjava/) (disassembly).
 
-## Payload natif
+## Native payload
 
-`libzstd-jni-1.5.7-6.so` exporte les vrais symboles `Java_com_github_luben_zstd_*` (couverture) mais contient le module Arceus complet :
+`libzstd-jni-1.5.7-6.so` exports genuine `Java_com_github_luben_zstd_*` symbols (cover) but contains the full Arceus module:
 
-- **Dear ImGui 1.92.5** (backends OpenGL3 + Vulkan) → menu flottant dessiné par-dessus le jeu
-- **Compilateur/VM Luau complet** embarqué (opcodes Luau, codegen, dominator tree)
-- **Hooks du VM Luau de Roblox** (résolus à l'exécution, in-process) :
-  - `getScriptBytecode` — lit/renvoie du bytecode custom au VM Roblox
+- **Dear ImGui 1.92.5** (OpenGL3 + Vulkan backends) → floating menu drawn over the game
+- **Full embedded Luau compiler/VM** (Luau opcodes, codegen, dominator tree)
+- **Hooks into Roblox's Luau VM** (resolved at runtime, in-process):
+  - `getScriptBytecode` — reads/returns custom bytecode to the Roblox VM
   - `ExecuteScript`, `AddCoreScriptLocal`, `CoreScriptSyncService`
-  - détournement du système **LuaUrl** de Roblox : `RegisterLuaUrl`, `StartLuaUrlDelivery`, `OnLuaUrl`, `GetLastLuaUrl`
-- **IPC par fichiers** : overlay ↔ moteur via `/data/data/com.roblox.client/files/ac_%04u_acpkt.bin`
-- Divers : `sendRobloxEvent`, `SetRobloxLocaleId`, `PromptRobloxPurchase`, `IgnoreExecutor`
-- Endpoint distant : `https://spdmteam.com/darkrai`
+  - hijacking of Roblox's **LuaUrl** system: `RegisterLuaUrl`, `StartLuaUrlDelivery`, `OnLuaUrl`, `GetLastLuaUrl`
+- **File-based IPC**: overlay ↔ engine via `/data/data/com.roblox.client/files/ac_%04u_acpkt.bin`
+- Misc: `sendRobloxEvent`, `SetRobloxLocaleId`, `PromptRobloxPurchase`, `IgnoreExecutor`
+- Remote endpoint: `https://spdmteam.com/darkrai`
 
-Voir [native/arceus_strings.txt](native/arceus_strings.txt) et [native/REPORT.md](native/REPORT.md).
+See [native/arceus_strings.txt](native/arceus_strings.txt) and [native/REPORT.md](native/REPORT.md).
 
-## Injection des scripts (résumé)
+## Script injection (summary)
 
 ```
-script utilisateur (overlay ImGui)
-  → compilé en bytecode Luau par le compilateur embarqué
-  → injecté dans le VM Luau de Roblox via getScriptBytecode / canal LuaUrl
-  → exécuté dans le jeu, avec l'API du mod (Http_request, fichiers, events…)
+user script (ImGui overlay)
+  → compiled to Luau bytecode by the embedded compiler
+  → injected into Roblox's Luau VM via getScriptBytecode / LuaUrl channel
+  → executed in-game, with the mod API (Http_request, files, events…)
 ```
 
 ## UI (`ui/`)
 
-L'UI in-app n'est **pas stockée en clair** dans l'APK (pas de HTML/JS local, pas de frames zstd embarquées, labels ImGui absents du .rodata). Ce qui existe :
+The in-app UI is **not stored in plaintext** in the APK (no local HTML/JS, no embedded zstd frames, ImGui labels absent from `.rodata`). What exists:
 
-- **Menu in-game** : overlay flottant natif (Dear ImGui 1.92.5, backends OpenGL3/Vulkan) avec sections Player, Executor, Script Hub, Games Hub, Settings — dessiné par-dessus le jeu via `CustomGLSurfaceView` + `OverlayInputWindow`
-- **[ui/ArceusUI.lua](ui/ArceusUI.lua)** : librairie UI officielle (v1.0.3, par Riky47 / SPDM Team) — obfusquée Luraph v13.6.7, c'est l'API que les scripts utilisent pour créer leurs panneaux (`ArceusUI:AddButton`, `AddComboBox`…)
-- **[ui/examples/](ui/examples/)** : scripts officiels SPDM utilisant cette API (Executor, Fly, Keyboard, Shiftlock, Aimbot)
-- **[ui/spdm-website/](ui/spdm-website/)** : snapshot du site spdmteam.com/darkrai (SPA React — funnel key-system 1→6, plans, docs) chargé dans l'`AXWebViewController` avec le bouton « Auto Complete Key system » et le bridge JS `AXNative.postMessage`
-- `v5.spdmteam.com` = serveur de téléchargement d'APK direct (zip), pas une app
+- **In-game menu**: native floating overlay (Dear ImGui 1.92.5, OpenGL3/Vulkan backends) with Player, Executor, Script Hub, Games Hub, Settings sections — drawn over the game via `CustomGLSurfaceView` + `OverlayInputWindow`
+- **[ui/ArceusUI.lua](ui/ArceusUI.lua)**: official UI library (v1.0.3, by Riky47 / SPDM Team) — Luraph v13.6.7 obfuscated; it's the API scripts use to build their panels (`ArceusUI:AddButton`, `AddComboBox`…)
+- **[ui/ArceusUI-strings-dechiffrees.txt](ui/ArceusUI-strings-dechiffrees.txt)**: 353 strings decrypted from its constant pool + [method write-up](ui/DEOBFUSCATION.md) (in French)
+- **[ui/examples/](ui/examples/)**: official SPDM scripts using this API (Executor, Fly, Keyboard, Shiftlock, Aimbot)
+- **[ui/spdm-website/](ui/spdm-website/)**: snapshot of spdmteam.com/darkrai (React SPA — key-system funnel 1→6, plans, docs) loaded in the `AXWebViewController` with the "Auto Complete Key system" button and the `AXNative.postMessage` JS bridge
+- `v5.spdmteam.com` = direct APK download server (zip), not an app
 
-Note : NEO 2.4.4 et V5 2.4.4 sont **le même binaire à 2 octets près** (flag inversé à l'offset 0xBB5D78 : `00,01` → `01,00`) — NEO est un renommage.
+Note: NEO 2.4.4 and V5 2.4.4 are **the same binary 2 bytes apart** (inverted flag at offset 0xBB5D78: `00,01` → `01,00`) — NEO is a rebrand.
 
-## Permissions ajoutées vs client officiel
+## Added permissions vs official client
 
-- `REQUEST_INSTALL_PACKAGES` — auto-update installe des APK
-- `MANAGE_EXTERNAL_STORAGE` — accès total au stockage
+- `REQUEST_INSTALL_PACKAGES` — auto-update installs APKs
+- `MANAGE_EXTERNAL_STORAGE` — full storage access
 
-## Reproduction de l'analyse
+## Reproducing the analysis
 
 ```bash
 jadx --no-res -d out classes4.dex          # java com/axjava
+jadx -d full --no-res classes.dex classes2.dex classes3.dex classes4.dex   # source/java/
+java -jar apktool_3.0.3.jar d -f --no-src -o apktool-decode app.apk        # source/ (res, assets, manifest)
 jadx --single-class com.roblox.client.startup.ActivitySplash \
      --decompilation-mode fallback --no-res -d splash classes2.dex
 strings -n 6 lib/arm64-v8a/libzstd-jni-1.5.7-6.so

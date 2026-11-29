@@ -1,0 +1,245 @@
+package com.google.android.gms.internal.play_billing;
+
+import java.util.AbstractMap;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
+/* JADX INFO: loaded from: /workspace/apk_analysis/extracted/classes.dex */
+public class p6 extends AbstractMap {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public Object[] f7216a;
+    public int b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public Map f7217c;
+
+    /* JADX INFO: renamed from: d, reason: collision with root package name */
+    public boolean f7218d;
+
+    /* JADX INFO: renamed from: e, reason: collision with root package name */
+    public volatile n6 f7219e;
+
+    /* JADX INFO: renamed from: f, reason: collision with root package name */
+    public Map f7220f;
+
+    public /* synthetic */ p6(o6 o6Var) {
+        Map map = Collections.EMPTY_MAP;
+        this.f7217c = map;
+        this.f7220f = map;
+    }
+
+    public void a() {
+        if (this.f7218d) {
+            return;
+        }
+        this.f7217c = this.f7217c.isEmpty() ? Collections.EMPTY_MAP : Collections.unmodifiableMap(this.f7217c);
+        this.f7220f = this.f7220f.isEmpty() ? Collections.EMPTY_MAP : Collections.unmodifiableMap(this.f7220f);
+        this.f7218d = true;
+    }
+
+    public final int c() {
+        return this.b;
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final void clear() {
+        o();
+        if (this.b != 0) {
+            this.f7216a = null;
+            this.b = 0;
+        }
+        if (this.f7217c.isEmpty()) {
+            return;
+        }
+        this.f7217c.clear();
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final boolean containsKey(Object obj) {
+        Comparable comparable = (Comparable) obj;
+        return l(comparable) >= 0 || this.f7217c.containsKey(comparable);
+    }
+
+    public final Iterable d() {
+        return this.f7217c.isEmpty() ? Collections.EMPTY_SET : this.f7217c.entrySet();
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final Set entrySet() {
+        if (this.f7219e == null) {
+            this.f7219e = new n6(this, null);
+        }
+        return this.f7219e;
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof p6)) {
+            return super.equals(obj);
+        }
+        p6 p6Var = (p6) obj;
+        int size = size();
+        if (size != p6Var.size()) {
+            return false;
+        }
+        int i10 = this.b;
+        if (i10 != p6Var.b) {
+            return entrySet().equals(p6Var.entrySet());
+        }
+        for (int i11 = 0; i11 < i10; i11++) {
+            if (!g(i11).equals(p6Var.g(i11))) {
+                return false;
+            }
+        }
+        if (i10 != size) {
+            return this.f7217c.equals(p6Var.f7217c);
+        }
+        return true;
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
+    public final Object put(Comparable comparable, Object obj) {
+        o();
+        int iL = l(comparable);
+        if (iL >= 0) {
+            return ((k6) this.f7216a[iL]).setValue(obj);
+        }
+        o();
+        if (this.f7216a == null) {
+            this.f7216a = new Object[16];
+        }
+        int i10 = -(iL + 1);
+        if (i10 >= 16) {
+            return n().put(comparable, obj);
+        }
+        if (this.b == 16) {
+            k6 k6Var = (k6) this.f7216a[15];
+            this.b = 15;
+            n().put(k6Var.a(), k6Var.getValue());
+        }
+        Object[] objArr = this.f7216a;
+        int length = objArr.length;
+        System.arraycopy(objArr, i10, objArr, i10 + 1, 15 - i10);
+        this.f7216a[i10] = new k6(this, comparable, obj);
+        this.b++;
+        return null;
+    }
+
+    public final Map.Entry g(int i10) {
+        if (i10 < this.b) {
+            return (k6) this.f7216a[i10];
+        }
+        throw new ArrayIndexOutOfBoundsException(i10);
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final Object get(Object obj) {
+        Comparable comparable = (Comparable) obj;
+        int iL = l(comparable);
+        return iL >= 0 ? ((k6) this.f7216a[iL]).getValue() : this.f7217c.get(comparable);
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final int hashCode() {
+        int i10 = this.b;
+        int iHashCode = 0;
+        for (int i11 = 0; i11 < i10; i11++) {
+            iHashCode += this.f7216a[i11].hashCode();
+        }
+        return this.f7217c.size() > 0 ? iHashCode + this.f7217c.hashCode() : iHashCode;
+    }
+
+    public final boolean j() {
+        return this.f7218d;
+    }
+
+    public final int l(Comparable comparable) {
+        int i10 = this.b;
+        int i11 = i10 - 1;
+        int i12 = 0;
+        if (i11 >= 0) {
+            int iCompareTo = comparable.compareTo(((k6) this.f7216a[i11]).a());
+            if (iCompareTo > 0) {
+                return -(i10 + 1);
+            }
+            if (iCompareTo == 0) {
+                return i11;
+            }
+        }
+        while (i12 <= i11) {
+            int i13 = (i12 + i11) / 2;
+            int iCompareTo2 = comparable.compareTo(((k6) this.f7216a[i13]).a());
+            if (iCompareTo2 < 0) {
+                i11 = i13 - 1;
+            } else {
+                if (iCompareTo2 <= 0) {
+                    return i13;
+                }
+                i12 = i13 + 1;
+            }
+        }
+        return -(i12 + 1);
+    }
+
+    public final Object m(int i10) {
+        o();
+        Object value = ((k6) this.f7216a[i10]).getValue();
+        Object[] objArr = this.f7216a;
+        System.arraycopy(objArr, i10 + 1, objArr, i10, (this.b - i10) - 1);
+        this.b--;
+        if (!this.f7217c.isEmpty()) {
+            Iterator it = n().entrySet().iterator();
+            Object[] objArr2 = this.f7216a;
+            int i11 = this.b;
+            Map.Entry entry = (Map.Entry) it.next();
+            objArr2[i11] = new k6(this, (Comparable) entry.getKey(), entry.getValue());
+            this.b++;
+            it.remove();
+        }
+        return value;
+    }
+
+    public final SortedMap n() {
+        o();
+        if (this.f7217c.isEmpty() && !(this.f7217c instanceof TreeMap)) {
+            TreeMap treeMap = new TreeMap();
+            this.f7217c = treeMap;
+            this.f7220f = treeMap.descendingMap();
+        }
+        return (SortedMap) this.f7217c;
+    }
+
+    public final void o() {
+        if (this.f7218d) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final Object remove(Object obj) {
+        o();
+        Comparable comparable = (Comparable) obj;
+        int iL = l(comparable);
+        if (iL >= 0) {
+            return m(iL);
+        }
+        if (this.f7217c.isEmpty()) {
+            return null;
+        }
+        return this.f7217c.remove(comparable);
+    }
+
+    @Override // java.util.AbstractMap, java.util.Map
+    public final int size() {
+        return this.b + this.f7217c.size();
+    }
+}
