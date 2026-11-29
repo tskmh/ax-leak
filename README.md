@@ -20,7 +20,7 @@ Static analysis / decompiled "source" of **Roblox Arceus X v5.2.4.4** (APK `Robl
 | [`native/`](native/) | Native payload analysis (`libzstd-jni-1.5.7-6.so`) + curated strings |
 | [`ui/`](ui/) | Arceus UI library, deobfuscation notes, official scripts, spdmteam.com snapshot |
 
-Not included: `lib/*.so` (126 MB) — available in the upstream release repo.
+Native libs are in [`source/lib/arm64-v8a/`](source/lib/arm64-v8a/) (126 MB), stored via **Git LFS** (clone with `git lfs pull`).
 
 ## Architecture
 
