@@ -1,0 +1,358 @@
+# Pool de constantes déchiffrées d'ArceusUI.lua (Luraph v13.6.7)
+# Méthode : exécution sous LuaJIT 2.1 patché (dump C-level de lj_str_new,
+# indétectable par l'anti-hook iscclosure du VM) + filtrage des préfixes.
+# 11245 strings brutes, 1424 uniques, 353 lisibles ci-dessous.
+
+*<
+ return setfenv(function(...) return %s(...) end, setmetatable({ ["%s"] = ... }, { __index = getfenv((...)) })) 
+ return setfenv(function(...) return LoWNHYKOv(...) end, setmetatable({ ["LoWNHYKOv"] = ... }, { __index = getfenv((...)) })) 
+#}lKWq3x
+'setfenv' cannot change environment of given object
+(.)(.)
+(internal)
+*`YlkIQ
+-trbE3K
+-*{zt
+./?.lua;/usr/local/share/luajit-2.1/?.lua;/usr/local/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?/init.lua
+./?.so;/usr/local/lib/lua/5.1/?.so;/usr/local/lib/lua/5.1/loadall.so
+/ ; ? ! - 
+/tmp/axui/ArceusUI.lua:9: /tmp/axui/ArceusUI.lua:9: attempt to call a table value
+/tmp/axui/ArceusUI.lua:9: attempt to call a nil value
+/tmp/axui/ArceusUI.lua:9: attempt to call a table value
+/tmp/axui/ArceusUI.lua:9: attempt to index a nil value
+/tmp/axui/ArceusUI.lua:9: attempt to index local 'io' (a nil value)
+/tmp/LuaJIT-LuaJIT-b82d612/src/luajit
+333333
+:(%d+):
+:9:
+<k2%b3
+<u+2]l
+@/tmp/axui/ArceusUI.lua
+@harness5.lua
+[harness] ok=%s err=%s temps=%.1fs
+[harness] ok=false err=Luraph Script:(internal): Luraph Script:8: /tmp/axui/ArceusUI.lua:9: attempt to index local 'io' (a nil value) temps=0.9s
+^.-:%d+: 
+__add
+__call
+__concat
+__div
+__eq
+__gc
+__index
+__ipairs
+__len
+__lt
+__metatable
+__mode
+__mul
+__namecall
+__newindex
+__pairs
+__pow
+__sub
+__tostring
+__unm
+_ENV
+_LOADED
+_LOADLIB
+_PRELOAD
+_VERSION
+_VMEVENTS
+abs
+acos
+Active
+AddButton
+AddToggle
+and
+appendfile
+Arceus X
+arch
+arg
+arshift
+asin
+assert
+atan2
+attach
+attempt to call a nil value
+attempt to call a table value
+attempt to index a nil value
+attempt to index local 'io' (a nil value)
+attempt to yield across metamethod/C%-call boundary
+bad argument #1 to '?' (Lua function expected)
+band
+bit32
+bnot
+boolean
+bor
+Bottom
+break
+bswap
+bxor
+byte
+c*jsb2Ai
+cdata
+ceil
+Center
+CfxLua 5.3
+char
+CJB+#aFF
+ClipsDescendants
+clock
+clonefunction
+close
+collectgarbage
+ColorSequenceKeypoint
+concat
+config
+Connect
+consoleerr
+consoleprint
+consolewarn
+const
+continue
+CornerRadius
+coroutine.create
+cosh
+cpath
+create
+date
+debug
+deg
+Destroy
+difftime
+dofile
+Down
+Draggable
+dump
+EasingDirection
+elseif
+Enabled
+end
+Enum
+error in error handling
+execute
+exit
+exp
+false
+ffffff
+ffi
+FILE*
+find
+Fit
+floor
+flush
+fmod
+FontFace
+foreachi
+format
+frexp
+fromScale
+function
+game
+gcinfo
+getcustomasset
+getenv
+getfenv
+getgenv
+gethook
+getinfo
+getlocal
+getmetatable
+getn
+getrawmetatable
+getregistry
+getrenv
+getsenv
+GetService
+getupvalue
+gmatch
+goto
+gsub
+GuiObject
+harness5.lua
+hasLengthMetamethod
+huge
+identifyexecutor
+III
+ImageButton
+ImageTransparency
+input
+insert
+Instance
+ipairs
+IS4
+iscclosure
+isfunctionhooked
+islclosure
+issecure
+isyieldable
+jit.opt
+jit.profile
+jit.util
+Krnl
+ldexp
+len
+lines
+Linux
+loaded
+loaders
+loadfile
+loadlib
+loadstring
+local
+log10
+Logo.png
+Logo2.png
+lower
+LoWNHYKOv
+lshift
+Lua 5.1
+LUA_NOENV
+LuaGLM 5.4
+LuaJIT 2.1.1795877850
+Luraph Script:(internal): /tmp/axui/ArceusUI.lua:9: /tmp/axui/ArceusUI.lua:9: attempt to call a table value
+Luraph Script:(internal): Luraph Script:8: /tmp/axui/ArceusUI.lua:9: attempt to index local 'io' (a nil value)
+Luraph Script:8: /tmp/axui/ArceusUI.lua:9: attempt to index local 'io' (a nil value)
+match
+math
+maxn
+min
+modf
+module
+move
+Name
+newproxy
+next
+nil
+not enough memory
+number
+off
+open
+opt
+output
+package
+pairs
+Parent
+path
+pcall
+Play
+popen
+Position
+pow
+preload
+printconsole
+printdebug
+printoutput
+printuiconsole
+printuierror
+printuiwarn
+proto
+Quad
+rad
+RandomCharacters
+randomseed
+rawequal
+rawget
+rawset
+rconsoleerr
+rconsoleinfo
+rconsoleprint
+rconsolewarn
+read
+remove
+rename
+repeat
+require
+restorefunction
+resume
+return
+reverse
+rol
+ror
+rshift
+running
+RunService
+scrub
+searchpath
+security
+seeall
+seek
+select
+setfenv
+sethook
+setlocale
+setmetatable
+setrawmetatable
+setupvalue
+setvbuf
+sinh
+Size
+sort
+sqrt
+start
+status
+stderr
+stdin
+stdout
+string.buffer
+string.byte
+string.char
+string.dump
+string.find
+string.format
+string.gmatch
+string.gsub
+string.match
+string.rep
+string.sub
+sub
+Synapse X v2
+Synapse X v3
+table.clear
+table.concat
+table.insert
+table.new
+table.unpack
+tanh
+TextLabel
+then
+thread
+time
+tmpfile
+tmpname
+tobit
+tohex
+tonumber
+tostring
+traceback
+true
+TweenInfo
+TweenPosition
+TweenService
+TweenSizeAndPosition
+typeof
+UDim
+unable to dump given function
+unpack
+until
+upper
+upvalueid
+upvaluejoin
+userdata
+version_num
+Visible
+WaitForChild
+warn
+while
+wrap
+writedialog
+writefile
+x64
+xpcall
+yield
+Your environment does not support LuaJIT's FFI library, therefore you cannot use LL/ULL/i suffixes.
+Your Lua environment does not support load or loadstring, therefore you are unable to use Luraph's 'LPH_NO_UPVALUES' macro.
+z]#RqS{
+zc0|:
+ZIndexBehavior
+}7j
