@@ -65,6 +65,18 @@ script utilisateur (overlay ImGui)
   → exécuté dans le jeu, avec l'API du mod (Http_request, fichiers, events…)
 ```
 
+## UI (`ui/`)
+
+L'UI in-app n'est **pas stockée en clair** dans l'APK (pas de HTML/JS local, pas de frames zstd embarquées, labels ImGui absents du .rodata). Ce qui existe :
+
+- **Menu in-game** : overlay flottant natif (Dear ImGui 1.92.5, backends OpenGL3/Vulkan) avec sections Player, Executor, Script Hub, Games Hub, Settings — dessiné par-dessus le jeu via `CustomGLSurfaceView` + `OverlayInputWindow`
+- **[ui/ArceusUI.lua](ui/ArceusUI.lua)** : librairie UI officielle (v1.0.3, par Riky47 / SPDM Team) — obfusquée Luraph v13.6.7, c'est l'API que les scripts utilisent pour créer leurs panneaux (`ArceusUI:AddButton`, `AddComboBox`…)
+- **[ui/examples/](ui/examples/)** : scripts officiels SPDM utilisant cette API (Executor, Fly, Keyboard, Shiftlock, Aimbot)
+- **[ui/spdm-website/](ui/spdm-website/)** : snapshot du site spdmteam.com/darkrai (SPA React — funnel key-system 1→6, plans, docs) chargé dans l'`AXWebViewController` avec le bouton « Auto Complete Key system » et le bridge JS `AXNative.postMessage`
+- `v5.spdmteam.com` = serveur de téléchargement d'APK direct (zip), pas une app
+
+Note : NEO 2.4.4 et V5 2.4.4 sont **le même binaire à 2 octets près** (flag inversé à l'offset 0xBB5D78 : `00,01` → `01,00`) — NEO est un renommage.
+
 ## Permissions ajoutées vs client officiel
 
 - `REQUEST_INSTALL_PACKAGES` — auto-update installe des APK
